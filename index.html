@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>شحن برو (ShahnPro) — تنظيف شيتات بوسطة وأرامكس + تأكيد واتساب + بوليصة A6</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">ش</div>
+        <div>
+          <h1>شحن برو <span style="font-weight:500;color:#6ee7b7;font-size:14px;">ShahnPro</span></h1>
+          <small>تنظيف شيتات بوسطة وأرامكس + تأكيد واتساب + بوالص A6 الحرارية</small>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="privacy-pill">🔒 آمن 100% — البيانات تُعالج داخل متصفحك فقط ولا تُرفع لأي سيرفر</span>
+        <span id="licenseBadge" class="license-pill free">النسخة المجانية (حتى 10 أوردرات)</span>
+        <button id="openUpgradeBtn" class="btn btn-amber btn-sm" type="button">تفعيل / ترقية Pro</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero-strip">
+      <div>
+        <h2>جهّز شيت الأوردرات لبوسطة وأرامكس في ثواني بدون أخطاء أرقام أو محافظات</h2>
+        <p>يصلّح الأرقام المصرية (010/011/012/015)، يوحّد المحافظات لصيغة <strong>Bosta</strong> الرسمية، يكشف المكرر، يجهّز رسائل تأكيد واتساب، ويطبع بوالص <strong>A6</strong> فوراً.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="loadDemoBtn" class="btn btn-primary" type="button">⚡ جرّب بشيت بايظ جاهز (15 أوردر)</button>
+        <button id="clearAllBtn" class="btn btn-outline" type="button">مسح البيانات</button>
+      </div>
+    </section>
+
+    <!-- Ingestion Card -->
+    <section class="card">
+      <div class="card-title">
+        <span>1. استيراد الأوردرات (ملف إكسل أو نسخ من رسائل فيسبوك/واتساب)</span>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="fileTab" type="button">📂 رفع شيت Excel / CSV</button>
+        <button class="tab-btn" data-tab="rawTab" type="button">📋 لصق رسائل أوردرات خام (فيسبوك / واتساب)</button>
+        <button class="tab-btn" data-tab="settingsTab" type="button">⚙️ قالب الواتساب وبيانات المتجر (A6)</button>
+      </div>
+
+      <!-- Tab 1: File Upload -->
+      <div id="fileTab" class="tab-panel active">
+        <label id="dropzone" class="dropzone" for="fileInput">
+          <input id="fileInput" type="file" accept=".xlsx,.xls,.csv" />
+          <strong>اسحب ملف الشيت هنا أو اضغط لاختيار الملف</strong>
+          <span>يدعم Excel (.xlsx / .xls) و CSV (سلة، إيزي أوردر، شوبيفاي، أو شيت يدوي) — حتى بدون تعديل أسماء الأعمدة</span>
+        </label>
+
+        <div id="mappingSection" class="hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;flex-wrap:wrap;gap:8px;">
+            <strong style="font-size:13px;">مطابقة أعمدة الشيت (تم الكشف التلقائي — تقدر تعدّل أي عمود لو احتجت):</strong>
+            <button id="reapplyMappingBtn" class="btn btn-dark btn-sm" type="button">تحديث وتنظيف بالربط الجديد</button>
+          </div>
+          <div id="mappingGrid" class="mapping-grid"></div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Raw Text -->
+      <div id="rawTab" class="tab-panel">
+        <p style="margin:0 0 8px;font-size:13px;color:var(--text-muted);">الصق كل أوردر في فقرة وافصل بين كل أوردر والتاني بسطر فاضي أو <code>---</code> (الأداة بتستخرج الاسم، الموبايل، المحافظة، والمبلغ تلقائياً):</p>
+        <textarea id="rawOrdersInput" class="raw-input" placeholder="أحمد علي&#10;01012345678&#10;المنصورة - شارع المشاية عمارة 5&#10;تيشيرت أسود L&#10;450 جنيه&#10;&#10;---&#10;&#10;سارة حسن&#10;+201122334455&#10;6 اكتوبر الحي السابع&#10;680"></textarea>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="parseRawBtn" class="btn btn-primary" type="button">استخراج وتنظيف الأوردرات الآن</button>
+          <button id="fillRawExampleBtn" class="btn btn-outline" type="button">وضع مثال رسائل واتساب جاهز</button>
+        </div>
+      </div>
+
+      <!-- Tab 3: Settings -->
+      <div id="settingsTab" class="tab-panel">
+        <div class="settings-grid">
+          <div class="field">
+            <label for="storeNameInput">اسم المتجر / البراند (يظهر على بوليصة A6)</label>
+            <input id="storeNameInput" type="text" placeholder="مثال: متجر النخبة" />
+          </div>
+          <div class="field">
+            <label for="storePhoneInput">رقم تواصل المتجر (يظهر أسفل بوليصة A6)</label>
+            <input id="storePhoneInput" type="text" placeholder="010xxxxxxxx" />
+          </div>
+        </div>
+        <div class="field" style="margin-top:12px;">
+          <label for="waTemplateInput">رسالة تأكيد الأوردر على واتساب (المتغيرات المتاحة: <code>{name}</code>، <code>{items}</code>، <code>{cod}</code>، <code>{city}</code>، <code>{address}</code>، <code>{ref}</code>)</label>
+          <textarea id="waTemplateInput" rows="3"></textarea>
+        </div>
+        <div style="margin-top:10px;">
+          <button id="saveSettingsBtn" class="btn btn-dark btn-sm" type="button">حفظ الإعدادات</button>
+          <span id="settingsSavedMsg" class="status-msg ok hidden" style="margin-inline-start:10px;">✓ تم الحفظ</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Section -->
+    <section id="resultsSection" class="hidden">
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">إجمالي الأوردرات</div>
+          <div id="kpiTotal" class="kpi-val">0</div>
+        </div>
+        <div class="kpi-card good">
+          <div class="kpi-label">أرقام موبايل اتصلّحت تلقائياً</div>
+          <div id="kpiFixedPhones" class="kpi-val">0</div>
+        </div>
+        <div class="kpi-card good">
+          <div class="kpi-label">محافظات اتوحّدت لبوسطة</div>
+          <div id="kpiFixedCities" class="kpi-val">0</div>
+        </div>
+        <div class="kpi-card bad">
+          <div class="kpi-label">أخطاء تحتاج مراجعة</div>
+          <div id="kpiErrors" class="kpi-val">0</div>
+        </div>
+        <div class="kpi-card warn">
+          <div class="kpi-label">أرقام عملاء مكررة</div>
+          <div id="kpiDuplicates" class="kpi-val">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">إجمالي التحصيل (COD)</div>
+          <div id="kpiTotalCod" class="kpi-val">0 ج.م</div>
+        </div>
+      </div>
+
+      <!-- Pro Gate Banner (when > 10 orders and Free) -->
+      <div id="proGateBanner" class="gate-banner hidden">
+        <div>
+          <strong>⚠️ النسخة المجانية تصدّر وتطبع حتى 10 أوردرات فقط (شيتك الحالي فيه <span id="gateCountText">0</span> أوردر)</strong>
+          <span>تم فحص وإصلاح كل الأوردرات في الجدول بالأسفل لتتأكد من النتائج. لتصدير وطباعة الشيت بالكامل بدون حدود: فعّل نسخة Pro بـ 149 جنيه مرة واحدة مدى الحياة.</span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="exportFree10Btn" class="btn btn-outline btn-sm" type="button">تصدير أول 10 أوردرات مجاناً للتجربة</button>
+          <button id="bannerUpgradeBtn" class="btn btn-amber btn-sm" type="button">فتح كل الشيت (Pro)</button>
+        </div>
+      </div>
+
+      <!-- Table & Export Card -->
+      <div class="card">
+        <div class="card-title">
+          <span>2. جدول المراجعة السريعة، التصدير، وتأكيد الواتساب</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="exportBostaBtn" class="btn btn-primary" type="button">⬇️ تصدير شيت Bosta الرسمي (.xlsx)</button>
+            <button id="exportCleanCsvBtn" class="btn btn-dark" type="button">⬇️ تصدير شيت عام / Aramex (.csv)</button>
+            <button id="printLabelsBtn" class="btn btn-outline" type="button">🖨️ طباعة بوالص الشحن (A6)</button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="filter-pills">
+            <button class="pill-btn active" data-filter="all" type="button">الكل</button>
+            <button class="pill-btn" data-filter="fixed" type="button">تم إصلاحه</button>
+            <button class="pill-btn" data-filter="errors" type="button">أخطاء تحتاج مراجعة</button>
+            <button class="pill-btn" data-filter="duplicates" type="button">أرقام مكررة</button>
+            <button class="pill-btn" data-filter="confirmed" type="button">مؤكد واتساب</button>
+          </div>
+          <span style="font-size:12px;color:var(--text-muted);">💡 تقدر تعدّل أي خلية في الجدول مباشرة والنظام هيعيد التحقق فوراً</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>الحالة</th>
+                <th>رقم الأوردر</th>
+                <th>اسم العميل</th>
+                <th>الموبايل الأساسي</th>
+                <th>موبايل 2</th>
+                <th>المحافظة (Bosta)</th>
+                <th>المنطقة (Area)</th>
+                <th>العنوان التفصيلي</th>
+                <th>التحصيل (COD)</th>
+                <th>المنتج / التفاصيل</th>
+                <th>ملاحظات</th>
+                <th>واتساب وتأكيد</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Printable A6 Labels Area -->
+  <section id="printLabelsArea" class="print-labels-area"></section>
+
+  <!-- Pro Upgrade & Activation Modal -->
+  <div id="upgradeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="upgradeTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="upgradeTitle">تفعيل شحن برو — النسخة الكاملة (Pro)</h3>
+        <button id="closeModalBtn" class="btn btn-outline btn-sm" type="button">إغلاق</button>
+      </div>
+
+      <div class="price-box">
+        <strong style="font-size:16px;color:#065f46;">عرض الإطلاق: 149 ج.م فقط — تدفع مرة واحدة مدى الحياة</strong>
+        <div style="font-size:13px;color:#047857;margin-top:4px;">(السعر الأساسي بعد العرض: 199 ج.م) · بدون أي اشتراك شهري · شغالة من متصفحك فوراً بدون حدود للأوردرات أو طباعة بوالص A6.</div>
+      </div>
+
+      <div class="payment-box">
+        <strong>خطوات التفعيل السريعة (في دقيقتين):</strong>
+        <ol style="margin:6px 0 0;padding-inline-start:18px;">
+          <li>حوّل مبلغ <strong>149 جنيه</strong> على <strong>فودافون كاش (Vodafone Cash):</strong> <code dir="ltr" style="font-size:14px;font-weight:800;">01024029328</code></li>
+          <li>ابعت صورة التحويل على واتساب الدعم الفني: <code dir="ltr" style="font-size:14px;font-weight:800;">01016520763</code><br/>
+            <a class="btn btn-primary btn-sm" style="margin-top:6px;" target="_blank" rel="noopener noreferrer" href="https://wa.me/201016520763?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D8%AD%D9%88%D9%91%D9%84%D8%AA%20149%20%D8%AC%D9%86%D9%8A%D9%87%20%D9%81%D9%88%D8%AF%D8%A7%D9%81%D9%88%D9%86%20%D9%83%D8%A7%D8%B4%20%D9%84%D8%AA%D9%81%D8%B9%D9%8A%D9%84%20%D8%B4%D8%AD%D9%86%20%D8%A8%D8%B1%D9%88%20(ShahnPro%20Pro)%20%D9%88%D8%AF%D9%8A%20%D8%B5%D9%88%D8%B1%D8%A9%20%D8%A7%D9%84%D8%AA%D8%AD%D9%88%D9%8A%D9%84">💬 إرسال صورة التحويل على واتساب الآن</a>
+          </li>
+          <li>هتستلم <strong>كود التفعيل (<code>SHHN-PRO-...</code>)</strong> فوراً تدخله بالأسفل لتفعيل المتصفح مدى الحياة.</li>
+        </ol>
+      </div>
+
+      <div class="field">
+        <label for="licenseKeyInput">أدخل كود التفعيل هنا:</label>
+        <input id="licenseKeyInput" type="text" dir="ltr" placeholder="SHHN-PRO-XXXXXXXX-CCCCCCCC" style="text-align:center;font-weight:700;letter-spacing:1px;" />
+      </div>
+
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="activateKeyBtn" class="btn btn-primary" type="button" style="flex:1;">تفعيل الكود الآن</button>
+        <button id="deactivateKeyBtn" class="btn btn-outline hidden" type="button">إلغاء التفعيل الحالي</button>
+      </div>
+
+      <div id="licenseStatusMsg" class="status-msg hidden"></div>
+    </div>
+  </div>
+
+  <script src="assets/js/egypt-data.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

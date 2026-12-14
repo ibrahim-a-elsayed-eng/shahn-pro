@@ -1,0 +1,5 @@
+admin/
+*.local.*
+.env
+.DS_Store
+Thumbs.db
